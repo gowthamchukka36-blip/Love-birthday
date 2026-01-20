@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Birthday Vijju | My Moon 🌙</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/framer-motion/10.16.4/framer-motion.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Inter:wght@300;400;600&family=Playfair+Display:ital,wght@0,700;1,400&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary-glow: #8a1c3d;
+            --secondary-glow: #4b0f1f;
+            --text-bright: #ffffff;
+            --glass: rgba(255, 255, 255, 0.05);
+            --gold: #d4af37;
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            background-color: #020205;
+            color: var(--text-bright);
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+
+        /* Cinematic Background */
+        #night-sky {
+            fixed: inset 0;
+            z-index: -1;
+            background: radial-gradient(circle at center, #0f172a 0%, #020617 100%);
+            overflow: hidden;
+        }
+
+        .star {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            opacity: 0.5;
+            animation: twinkle var(--duration) infinite ease-in-out;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.3; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.2); }
+        }
+
+        /* Glassmorphism Classes */
+        .glass-card {
+            background: var(--glass);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.8);
+        }
+
+        .premium-text {
+            font-family: 'Playfair Display', serif;
+            letter-spacing: 1px;
+            background: linear-gradient(to bottom, #ffffff, #a1a1a1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Password Overlay */
+        #lock-screen {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            background: #000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            transition: opacity 0.8s ease;
+        }
+
+        input[type="password"] {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid var(--gold);
+            color: white;
+            padding: 1rem 2rem;
+            border-radius: 50px;
+            text-align: center;
+            outline: none;
+            font-size: 1.2rem;
+            width: 280px;
+            transition: all 0.3s;
+        }
+
+        .cracker {
+            position: absolute;
+            width: 5px;
+            height: 5px;
+            background: gold;
+            border-radius: 50%;
+        }
+
+        /* Animations */
+        .fade-in { opacity: 0; transform: translateY(20px); }
+    </style>
+</head>
+<body>
+
+    <div id="lock-screen">
+        <h2 class="premium-text text-3xl mb-8">Enter the Date of Our Future</h2>
+        <input type="password" id="pass-input" placeholder="DD-MM-YYYY" maxlength="10">
+        <p id="error-msg" class="mt-4 text-red-400 opacity-0 transition-opacity">Access Denied. Resetting...</p>
+    </div>
+
+    <div id="main-content" class="hidden">
+        
+        <div id="night-sky"></div>
+
+        <section id="home" class="min-h-screen flex flex-col items-center justify-center text-center relative px-4">
+            <div class="absolute top-10 right-10 w-32 h-32 bg-yellow-100 rounded-full blur-[80px] opacity-20 moon-glow"></div>
+            <img src="https://img.icons8.com/ios-filled/100/ffffff/moon-symbol.png" class="w-16 mb-6 opacity-80 floating" alt="Moon">
+            <h1 class="premium-text text-5xl md:text-8xl font-bold mb-4">Happy Birthday <br><span class="text-pink-400">Vijjuluuuuu 🎀🤍</span></h1>
+            <p class="text-xl md:text-2xl italic text-gray-300">"You are my moon in every dark night 🙂🌙✨"</p>
+            
+            <div class="mt-12 flex space-x-2 scroll-indicator">
+                <div class="w-1 h-8 bg-white/20 rounded-full overflow-hidden">
+                    <div class="w-full h-1/2 bg-white animate-bounce"></div>
+                </div>
+            </div>
+        </section>
+
+        <section id="journey" class="py-20 px-6 max-w-6xl mx-auto">
+            <h2 class="premium-text text-4xl text-center mb-16">In this journey ✨</h2>
+            <div id="cards-container" class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                </div>
+        </section>
+
+    </div>
+
+    <script>
+        // Star Generation
+        const sky = document.getElementById('night-sky');
+        for (let i = 0; i < 150; i++) {
+            const star = document.createElement('div');
+            star.className = 'star';
+            const size = Math.random() * 3 + 'px';
+            star.style.width = size;
+            star.style.height = size;
+            star.style.top = Math.random() * 100 + '%';
+            star.style.left = Math.random() * 100 + '%';
+            star.style.setProperty('--duration', (Math.random() * 3 + 2) + 's');
+            sky.appendChild(star);
+        }
+
+        // Password Logic
+        const passInput = document.getElementById('pass-input');
+        const lockScreen = document.getElementById('lock-screen');
+        const mainContent = document.getElementById('main-content');
+
+        passInput.addEventListener('input', (e) => {
+            if (e.target.value === '17-08-2026') {
+                gsap.to(lockScreen, { opacity: 0, duration: 1, onComplete: () => {
+                    lockScreen.style.display = 'none';
+                    mainContent.classList.remove('hidden');
+                    initAnimations();
+                }});
+            } else if (e.target.value.length === 10) {
+                triggerCracker();
+            }
+        });
+
+        function triggerCracker() {
+            document.getElementById('error-msg').style.opacity = '1';
+            // Cracker particles logic here
+            setTimeout(() => {
+                passInput.value = '';
+                document.getElementById('error-msg').style.opacity = '0';
+            }, 3000);
+        }
+
+        function initAnimations() {
+            gsap.from(".premium-text", { y: 50, opacity: 0, duration: 1.5, stagger: 0.3 });
+        }
+    </script>
+</body>
+</html>
+<style>
+    .card-inner {
+        position: relative;
+        width: 100%;
+        height: 400px;
+        transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+        transform-style: preserve-3d;
+        cursor: pointer;
+    }
+
+    .card-flipped {
+        transform: rotateY(180deg) scale(1.05);
+        z-index: 50;
+    }
+
+    .card-front, .card-back {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        backface-visibility: hidden;
+        border-radius: 20px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 2rem;
+        text-align: center;
+    }
+
+    .card-front {
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .card-back {
+        background: linear-gradient(135deg, #4b0f1f 0%, #8a1c3d 100%);
+        transform: rotateY(180deg);
+        border: 1px solid rgba(212, 175, 55, 0.4); /* Gold Border */
+        box-shadow: 0 0 30px rgba(138, 28, 61, 0.5);
+    }
+
+    .moon-watermark {
+        position: absolute;
+        bottom: 10px;
+        right: 10px;
+        opacity: 0.1;
+        width: 60px;
+    }
+
+    /* GAME STYLES */
+    .game-cell {
+        aspect-ratio: 1/1;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 3rem;
+        cursor: pointer;
+        transition: 0.3s;
+    }
+
+    .game-cell:hover {
+        background: rgba(255, 255, 255, 0.1);
+    }
+</style>
+
+<section id="journey-cards" class="py-20 px-6">
+    <div id="cards-grid" class="grid grid-cols-1 md:grid-cols-3 gap-10 max-w-6xl mx-auto">
+        <div class="card-container" onclick="flipCard(this)">
+            <div class="card-inner">
+                <div class="card-front glass-card">
+                    <span class="text-4xl mb-4">🏫</span>
+                    <h3 class="premium-text text-2xl">School Days</h3>
+                </div>
+                <div class="card-back">
+                    <p class="text-lg leading-relaxed">Aa days lo nitho spend vesey time excellent level… chances gani untey previous days ki velli… malli spend chesey time malli chestha 🫠🙃… Na Vijjuluuu undhi ga ❤️🙃✨🎀</p>
+                    <img src="https://img.icons8.com/ios-filled/50/ffffff/crescent-moon.png" class="moon-watermark">
+                </div>
+            </div>
+        </div>
+
+        <div class="card-container" onclick="flipCard(this)">
+            <div class="card-inner">
+                <div class="card-front glass-card">
+                    <span class="text-4xl mb-4">💎</span>
+                    <h3 class="premium-text text-2xl">Your Value</h3>
+                </div>
+                <div class="card-back">
+                    <p class="text-md leading-relaxed">Scenario: if nenu niku oka particular time lo nachakapoyina, serious ga hate chesina… always My one and only first priority ❤️🩷🎀… Contracts midha sign cheyamantey kuda chestha 😁… New people vachina 2nd place varakey maa 🙃</p>
+                    <img src="https://img.icons8.com/ios-filled/50/ffffff/crescent-moon.png" class="moon-watermark">
+                </div>
+            </div>
+        </div>
+
+        <div class="card-container" onclick="flipCard(this)">
+            <div class="card-inner">
+                <div class="card-front glass-card">
+                    <span class="text-4xl mb-4">🎂</span>
+                    <h3 class="premium-text text-2xl">Birthday Special</h3>
+                </div>
+                <div class="card-back">
+                    <p class="text-lg leading-relaxed">Offcourse ee day niku chala special… Ma picchi puttindhi kabatti… Every year wishes cheppali… Ee year matram happy ga chepthunna… Happy Birthday My Dear Vijju ❤️🙃</p>
+                    <img src="https://img.icons8.com/ios-filled/50/ffffff/crescent-moon.png" class="moon-watermark">
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section id="game-zone" class="py-20 bg-black/40">
+    <div class="max-w-md mx-auto text-center px-4">
+        <h2 class="premium-text text-4xl mb-4">Heart vs Moon</h2>
+        <p class="text-gray-400 mb-8">Can you win Titan's heart?</p>
+        
+        <div id="tic-tac-toe" class="grid grid-cols-3 gap-2 rounded-xl overflow-hidden glass-card p-2">
+            </div>
+
+        <div id="game-result" class="fixed inset-0 flex items-center justify-center z-[100] hidden">
+            <div class="glass-card p-10 text-center max-w-sm border-pink-500/50">
+                <div id="result-text" class="text-2xl font-bold mb-4"></div>
+                <p class="text-gray-300">🎉 Celebration Mode On!</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<script>
+    // Flip Card Functionality
+    function flipCard(el) {
+        const inner = el.querySelector('.card-inner');
+        const allCards = document.querySelectorAll('.card-inner');
+        
+        // Reset others
+        allCards.forEach(c => {
+            if(c !== inner) {
+                c.classList.remove('card-flipped');
+                c.style.opacity = "0.5";
+            }
+        });
+
+        inner.classList.toggle('card-flipped');
+        inner.style.opacity = "1";
+    }
+
+    // XOX Game Logic
+    const gameBoard = document.getElementById('tic-tac-toe');
+    let board = ["", "", "", "", "", "", "", "", ""];
+    let currentPlayer = "❤️"; // Heart
+
+    function createBoard() {
+        gameBoard.innerHTML = '';
+        board.forEach((cell, index) => {
+            const div = document.createElement('div');
+            div.className = 'game-cell';
+            div.innerText = cell;
+            div.onclick = () => handleMove(index);
+            gameBoard.appendChild(div);
+        });
+    }
+
+    function handleMove(index) {
+        if (board[index] === "") {
+            board[index] = currentPlayer;
+            currentPlayer = currentPlayer === "❤️" ? "🌙" : "❤️";
+            createBoard();
+            checkWinner();
+        }
+    }
+
+    function checkWinner() {
+        const winPatterns = [
+            [0,1,2], [3,4,5], [6,7,8],
+            [0,3,6], [1,4,7], [2,5,8],
+            [0,4,8], [2,4,6]
+        ];
+
+        for (let pattern of winPatterns) {
+            const [a, b, c] = pattern;
+            if (board[a] && board[a] === board[b] && board[a] === board[c]) {
+                showResult(board[a]);
+                return;
+            }
+        }
+        if (!board.includes("")) showResult("Draw");
+    }
+
+    function showResult(winner) {
+        const modal = document.getElementById('game-result');
+        const text = document.getElementById('result-text');
+        modal.classList.remove('hidden');
+
+        if (winner === "❤️") {
+            text.innerHTML = "Congratulations! Heart wins ❤️ <br><small>nv titan’s heart geluchukunnav ✨🎀</small>";
+        } else if (winner === "🌙") {
+            text.innerHTML = "Congratulations! Moon wins 🌙 <br><small>nv titan ney geluchukunnav 😁</small>";
+        } else {
+            text.innerText = "It's a tie! Like our bond.";
+        }
+
+        setTimeout(() => {
+            modal.classList.add('hidden');
+            board = ["", "", "", "", "", "", "", "", ""];
+            createBoard();
+        }, 4000);
+    }
+
+    createBoard();
+</script>
+<section id="hidden-promise" class="py-20 flex flex-col items-center justify-center">
+    <div class="glass-card p-8 rounded-3xl text-center max-w-lg cursor-pointer transition-transform active:scale-95" id="promise-trigger">
+        <h3 class="premium-text text-2xl mb-4">A Secret for You...</h3>
+        <p class="text-gray-400">Tap here 50 times slowly to unlock a promise (1 tap per sec)</p>
+        <div class="mt-4 w-full bg-white/10 h-1 rounded-full overflow-hidden">
+            <div id="promise-progress" class="h-full bg-pink-500 w-0 transition-all duration-300"></div>
+        </div>
+        <p id="click-count" class="mt-2 text-sm text-pink-300">0 / 50</p>
+    </div>
+</section>
+
+<section id="reasons" class="py-20 px-6">
+    <h2 class="premium-text text-4xl text-center mb-12">Reasons I Love You ❤️</h2>
+    <div class="flex flex-wrap justify-center gap-6">
+        <div class="glass-card p-6 w-full md:w-80 rounded-2xl border-l-4 border-pink-500 hover:-translate-y-2 transition-transform">
+            <p class="italic text-gray-200">"3+ years nunchi chusthunna maa… mistakes kuda unnappudu always good to me 🤍"</p>
+        </div>
+        <div class="glass-card p-6 w-full md:w-80 rounded-2xl border-l-4 border-pink-500 hover:-translate-y-2 transition-transform">
+            <p class="italic text-gray-200">"Beauty avasaram ledu, kani ni presence tho beauty ardham ayyindhi 🫠❤️"</p>
+        </div>
+        <div class="glass-card p-6 w-full md:w-80 rounded-2xl border-l-4 border-pink-500 hover:-translate-y-2 transition-transform">
+            <p class="italic text-gray-200">"Ninu love cheyadaniki reason… you are my Vijju kabatti ❤️"</p>
+        </div>
+    </div>
+</section>
+
+<section id="countdown-area" class="py-24 text-center bg-gradient-to-b from-transparent to-pink-900/10">
+    <h2 class="premium-text text-3xl mb-8">Time until your special day...</h2>
+    <div id="timer" class="text-5xl md:text-7xl font-bold flex justify-center gap-4 text-pink-200">
+        </div>
+    <div id="special-day-icon" class="mt-8 text-6xl hidden animate-pulse">🫶🏻</div>
+</section>
+
+<div id="promise-modal" class="fixed inset-0 z-[200] flex items-center justify-center bg-black/90 backdrop-blur-xl hidden p-6">
+    <div class="glass-card p-10 max-w-2xl border-pink-500/50 relative">
+        <button onclick="closeModal('promise-modal')" class="absolute top-4 right-4 text-white">✕</button>
+        <h2 class="premium-text text-3xl mb-6">A Hidden Promise</h2>
+        <div class="text-left space-y-4 text-gray-200 leading-relaxed text-lg">
+            <p>Time maarina… situations marinaa…</p>
+            <p>Honest ga chepthunna nenu mathram maranu Vijju...</p>
+            <p>nuvvu nannu accept cheyakapoyinaa, nuvvu nannu thittinaa, nuvvu ignore chesinaa…</p>
+            <p>naa respect, naa care, naa love nee meedha always thaggadhu maa...</p>
+            <p class="text-pink-400 font-bold text-2xl mt-4">Finally cheppali antey… I love you Vijju ❤️🙂</p>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Hidden Promise Logic
+    let clickCount = 0;
+    const promiseTrigger = document.getElementById('promise-trigger');
+    const progress = document.getElementById('promise-progress');
+    const countLabel = document.getElementById('click-count');
+
+    promiseTrigger.addEventListener('click', () => {
+        clickCount++;
+        progress.style.width = (clickCount / 50 * 100) + '%';
+        countLabel.innerText = `${clickCount} / 50`;
+
+        if (clickCount >= 50) {
+            document.getElementById('promise-modal').classList.remove('hidden');
+            clickCount = 0; // reset
+            progress.style.width = '0%';
+        }
+    });
+
+    // Countdown Logic
+    const targetDate = new Date("February 22, 2026 00:00:00").getTime();
+
+    function updateCountdown() {
+        const now = new Date().getTime();
+        const gap = targetDate - now;
+
+        if (gap <= 0) {
+            document.getElementById('timer').innerHTML = "<span class='text-pink-500'>I LOVE YOU</span>";
+            document.getElementById('special-day-icon').classList.remove('hidden');
+            return;
+        }
+
+        const second = 1000;
+        const minute = second * 60;
+        const hour = minute * 60;
+        const day = hour * 24;
+
+        const d = Math.floor(gap / day);
+        const h = Math.floor((gap % day) / hour);
+        const m = Math.floor((gap % hour) / minute);
+        const s = Math.floor((gap % minute) / second);
+
+        document.getElementById('timer').innerText = `${d}d : ${h}h : ${m}m : ${s}s`;
+    }
+
+    setInterval(updateCountdown, 1000);
+
+    function closeModal(id) {
+        document.getElementById(id).classList.add('hidden');
+    }
+</script>
+<section id="letter-section" class="py-20 px-6">
+    <div class="max-w-3xl mx-auto glass-card p-10 md:p-16 rounded-[40px] relative overflow-hidden">
+        <div class="absolute -top-10 -left-10 w-40 h-40 bg-pink-500/10 blur-[50px]"></div>
+        <h2 class="premium-text text-4xl mb-8 text-center">My Dear Vijju...</h2>
+        <div class="space-y-6 text-gray-200 leading-relaxed text-lg font-light italic">
+            <p>To my favorite person,</p>
+            <p>Writing this is not just about a birthday; it's about acknowledging the light you've brought into my world. You are the calm in my chaos and the moon that guides me when things get dark.</p>
+            <p>Every moment spent with you feels like a beautiful dream I never want to wake up from. Your presence is my safe haven, and your smile is my ultimate reward. I hope this year brings you as much joy as you give to everyone around you.</p>
+            <p class="text-right font-bold text-pink-400">— Yours, Titan ❤️</p>
+        </div>
+    </div>
+</section>
+
+<section id="gallery" class="py-20 bg-black/20">
+    <h2 class="premium-text text-4xl text-center mb-12">Captured Magic ✨</h2>
+    <div class="flex overflow-x-auto gap-6 px-10 pb-10 hide-scrollbar snap-x snap-mandatory">
+        <div class="snap-center shrink-0 w-72 h-96 glass-card rounded-2xl overflow-hidden relative group">
+            <div class="absolute inset-0 bg-gray-800 animate-pulse flex items-center justify-center text-gray-500">Photo 1</div>
+            <img src="YOUR_IMAGE_URL_1" class="w-full h-full object-cover opacity-0 transition-opacity duration-500 group-hover:scale-110" onload="this.style.opacity='1'">
+            <div class="absolute bottom-4 left-4 text-xs bg-black/50 px-2 py-1 rounded">Our Memories</div>
+        </div>
+        <div class="snap-center shrink-0 w-72 h-96 glass-card rounded-2xl overflow-hidden bg-gray-900/50 flex items-center justify-center">Photo 2</div>
+        <div class="snap-center shrink-0 w-72 h-96 glass-card rounded-2xl overflow-hidden bg-gray-900/50 flex items-center justify-center">Photo 3</div>
+        <div class="snap-center shrink-0 w-72 h-96 glass-card rounded-2xl overflow-hidden bg-gray-900/50 flex items-center justify-center">Photo 4</div>
+        <div class="snap-center shrink-0 w-72 h-96 glass-card rounded-2xl overflow-hidden bg-gray-900/50 flex items-center justify-center">Photo 5</div>
+        <div class="snap-center shrink-0 w-72 h-96 glass-card rounded-2xl overflow-hidden bg-gray-900/50 flex items-center justify-center">Photo 6</div>
+        <div class="snap-center shrink-0 w-72 h-96 glass-card rounded-2xl overflow-hidden bg-gray-900/50 flex items-center justify-center">Photo 7</div>
+        <div class="snap-center shrink-0 w-72 h-96 glass-card rounded-2xl overflow-hidden bg-gray-900/50 flex items-center justify-center">Photo 8</div>
+        <div class="snap-center shrink-0 w-72 h-96 glass-card rounded-2xl overflow-hidden bg-gray-900/50 flex items-center justify-center">Photo 9</div>
+        <div class="snap-center shrink-0 w-72 h-96 glass-card rounded-2xl overflow-hidden bg-gray-900/50 flex items-center justify-center">Photo 10</div>
+    </div>
+</section>
+
+<section id="cake-section" class="py-24 text-center">
+    <h2 class="premium-text text-4xl mb-12">Make a Wish 🎂</h2>
+    <div class="relative inline-block">
+        <div id="cake-container" class="w-64 h-64 mx-auto relative cursor-pointer">
+            <div class="absolute bottom-0 w-full h-32 bg-pink-600 rounded-b-lg shadow-2xl"></div>
+            <div class="absolute bottom-16 w-full h-24 bg-pink-400 rounded-lg transform scale-95 shadow-lg"></div>
+            <div id="candle" class="absolute top-0 left-1/2 -translate-x-1/2 w-4 h-16 bg-yellow-200 rounded-t-full transition-all duration-1000">
+                <div id="flame" class="w-6 h-10 bg-orange-500 rounded-full blur-[2px] -top-8 left-1/2 -translate-x-1/2 absolute animate-pulse"></div>
+            </div>
+            <div id="knife" class="hidden absolute top-0 -right-20 w-32 h-8 bg-gray-300 rounded-full rotate-45 border-b-4 border-gray-400"></div>
+        </div>
+        
+        <p id="cake-instruction" class="mt-8 text-gray-400">Click the flame to blow the candle!</p>
+        <div id="cake-messages" class="mt-4 h-8 font-bold text-pink-400"></div>
+    </div>
+</section>
+
+<style>
+    .hide-scrollbar::-webkit-scrollbar { display: none; }
+    .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+</style>
+
+<script>
+    let cutCount = 0;
+    const cakeMessages = [
+        "First slice for our love! ❤️",
+        "Second for your happiness! ✨",
+        "Third for our future! 🥂",
+        "Fourth for your dreams! 🌙",
+        "Fifth for us together! ♾️"
+    ];
+
+    document.getElementById('candle').addEventListener('click', function() {
+        document.getElementById('flame').classList.add('hidden');
+        document.getElementById('cake-instruction').innerText = "Now cut the cake! (Max 5 cuts)";
+        document.getElementById('knife').classList.remove('hidden');
+        this.style.cursor = 'default';
+    });
+
+    document.getElementById('cake-container').addEventListener('click', function() {
+        if(document.getElementById('flame').classList.contains('hidden') && cutCount < 5) {
+            const msgDiv = document.getElementById('cake-messages');
+            msgDiv.innerText = cakeMessages[cutCount];
+            cutCount++;
+            
+            // Simple visual "cut" effect
+            const cut = document.createElement('div');
+            cut.className = "absolute bg-white/30 w-1 h-32 top-0";
+            cut.style.left = (20 * cutCount) + "%";
+            this.appendChild(cut);
+
+            if(cutCount === 5) {
+                document.getElementById('cake-instruction').innerText = "The cake is shared with love! ❤️";
+            }
+        }
+    });
+</script>
+<section id="gift-area" class="py-20 text-center">
+    <div class="inline-block relative group cursor-pointer" onclick="openGift()">
+        <div class="absolute -inset-4 bg-pink-500/20 blur-2xl rounded-full opacity-0 group-hover:opacity-100 transition duration-500"></div>
+        <div class="glass-card p-12 rounded-[50px] border-2 border-pink-500/30">
+            <span class="text-6xl animate-bounce inline-block">🎁</span>
+            <h3 class="premium-text text-2xl mt-4">Tap to Unbox</h3>
+        </div>
+    </div>
+</section>
+
+<section id="wish-jar" class="py-20 px-6">
+    <div class="max-w-md mx-auto glass-card p-8 rounded-3xl text-center border-blue-400/30">
+        <h3 class="premium-text text-2xl mb-6">Jar of Endless Wishes 🏺</h3>
+        <div id="jar-display" class="h-20 flex items-center justify-center text-xl italic text-blue-200">
+            Click the jar to draw a wish...
+        </div>
+        <button onclick="drawWish()" class="mt-6 px-8 py-3 bg-blue-500/20 hover:bg-blue-500/40 border border-blue-400/50 rounded-full transition">
+            Draw a Wish ✨
+        </button>
+    </div>
+</section>
+
+<section id="star-sky-transform" class="py-32 text-center transition-all duration-1000" id="sky-box">
+    <h2 class="premium-text text-3xl mb-4">If moon holiday tesukuntey..?</h2>
+    <p class="text-gray-400 mb-10">Click anywhere in the dark sky below</p>
+    <div id="interactive-sky" class="w-full h-80 bg-black/40 rounded-[40px] relative overflow-hidden cursor-crosshair border border-white/5">
+        </div>
+</section>
+
+<div id="final-overlay" class="fixed inset-0 bg-black z-[500] flex flex-col items-center justify-center opacity-0 pointer-events-none transition-opacity duration-2000">
+    <div id="finale-content" class="text-center px-6">
+        </div>
+</div>
+
+<div id="playful-text" class="fixed bottom-4 right-4 text-[10px] text-white/20 pointer-events-none"></div>
+
+<script>
+    // 10. Gift Logic
+    function openGift() {
+        alert("🎁 A special Reel + PDF is waiting for you in your WhatsApp/Mail! 💓");
+        // You can replace alert with a pretty modal if you prefer
+    }
+
+    // 11. Jar Logic
+    const wishes = [
+        "You have unlimited wishes",
+        "I will try my best",
+        "Always waiting for you",
+        "I love you",
+        "Miss youhh"
+    ];
+    function drawWish() {
+        const display = document.getElementById('jar-display');
+        const randomWish = wishes[Math.floor(Math.random() * wishes.length)];
+        gsap.to(display, {opacity: 0, duration: 0.2, onComplete: () => {
+            display.innerText = randomWish;
+            gsap.to(display, {opacity: 1, duration: 0.5});
+        }});
+    }
+
+    // 12. Star Sky Logic
+    const sky = document.getElementById('interactive-sky');
+    sky.addEventListener('click', (e) => {
+        const rect = sky.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        
+        const star = document.createElement('div');
+        star.className = 'absolute text-[10px] text-white animate-ping';
+        star.style.left = x + 'px';
+        star.style.top = y + 'px';
+        star.innerHTML = "⭐ <span class='block text-[8px]'>Vijju</span>";
+        sky.appendChild(star);
+        
+        // Visual indicator for "100% Love" trigger
+        checkLoveCompletion();
+    });
+
+    // 13 & 14. Finale Logic
+    let clicks = 0;
+    function checkLoveCompletion() {
+        clicks++;
+        if(clicks === 15) { // Trigger after 15 stars
+            const overlay = document.getElementById('final-overlay');
+            overlay.style.opacity = '1';
+            overlay.style.pointerEvents = 'auto';
+            
+            const content = document.getElementById('finale-content');
+            content.innerHTML = `<h1 class="premium-text text-3xl mb-4">100% Love Achieved ❤️</h1>
+                                <p class="mb-8">Happy Birthday Vijju ❤️ Welcome to 16th world 🌍 😁✨<br>Enjoy this day my picchii one 🎀</p>
+                                <button onclick="startDeepFinale()" class="px-6 py-2 border border-white/30 rounded">Continue...</button>`;
+        }
+    }
+
+    function startDeepFinale() {
+        const content = document.getElementById('finale-content');
+        gsap.to(content, {opacity: 0, duration: 2, onComplete: () => {
+            content.innerHTML = `
+                <div class="space-y-6">
+                    <p class="text-xl italic">Ippudu neevu ikkada unte… emi chesthav..?</p>
+                    <div class="flex gap-4 justify-center">
+                        <button onclick="finalMsg('smile')" class="px-6 py-2 glass-card rounded-full">Smile</button>
+                        <button onclick="finalMsg('nothing')" class="px-6 py-2 glass-card rounded-full">Say nothing</button>
+                    </div>
+                    <p id="final-response" class="mt-8 text-pink-300 min-h-[40px]"></p>
+                </div>
+            `;
+            gsap.to(content, {opacity: 1, duration: 2});
+        }});
+    }
+
+    function finalMsg(type) {
+        const resp = document.getElementById('final-response');
+        if(type === 'smile') resp.innerText = "Nee aa chirunavve naaku saripotundi…";
+        else resp.innerText = "Nenu inka ninnu artham chesthunnanu…";
+        
+        setTimeout(() => {
+            resp.innerHTML += "<br><span class='text-white text-2xl mt-4 block'>Nenu ikkadaane unnanu 🙂❤️🙃</span>";
+        }, 2000);
+    }
+
+    // 15. Second Visit Logic
+    window.onload = () => {
+        if(localStorage.getItem('visited')) {
+            const pText = document.getElementById('playful-text');
+            pText.innerText = "…em pichi malli chusthunav 🙃🤍…";
+            setTimeout(() => pText.style.opacity = '0', 3000);
+        }
+        localStorage.setItem('visited', 'true');
+    };
+</script>
+<style>
+    /* Premium Scrollbar */
+    ::-webkit-scrollbar {
+        width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+        background: #020205;
+    }
+    ::-webkit-scrollbar-thumb {
+        background: linear-gradient(to bottom, #4b0f1f, #8a1c3d);
+        border-radius: 10px;
+    }
+
+    /* Floating Animation for Moon/Hearts */
+    @keyframes float {
+        0%, 100% { transform: translateY(0px) rotate(0deg); }
+        50% { transform: translateY(-20px) rotate(5deg); }
+    }
+    .floating {
+        animation: float 6s ease-in-out infinite;
+    }
+
+    /* 3D Depth on Hover */
+    .glass-card {
+        transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.5s ease;
+    }
+    .glass-card:hover {
+        transform: translateY(-10px) scale(1.02);
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6), 0 0 20px rgba(138, 28, 61, 0.2);
+    }
+
+    /* Section Entrance Transitions */
+    section {
+        opacity: 0;
+        transform: translateY(30px);
+        transition: all 1.2s ease-out;
+    }
+    section.visible {
+        opacity: 1;
+        transform: translateY(0);
+    }
+</style>
+
+<script>
+    // Intersection Observer for Smooth Reveal
+    const observerOptions = {
+        threshold: 0.1
+    };
+
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('visible');
+            }
+        });
+    }, observerOptions);
+
+    document.querySelectorAll('section').forEach(section => {
+        observer.observe(section);
+    });
+
+    // Particle Heart Spawner (Subtle background effect)
+    function createHeart() {
+        const heart = document.createElement('div');
+        heart.innerHTML = '❤️';
+        heart.className = 'fixed pointer-events-none z-0 opacity-20';
+        heart.style.left = Math.random() * 100 + 'vw';
+        heart.style.top = '100vh';
+        heart.style.fontSize = (Math.random() * 20 + 10) + 'px';
+        document.body.appendChild(heart);
+
+        gsap.to(heart, {
+            y: '-110vh',
+            x: (Math.random() - 0.5) * 200,
+            rotation: Math.random() * 360,
+            duration: Math.random() * 5 + 5,
+            ease: "linear",
+            onComplete: () => heart.remove()
+        });
+    }
+
+    // Spawn heart every 2 seconds
+    setInterval(createHeart, 2000);
+
+    // Final Polish: Smooth Parallax on Mouse Move
+    document.addEventListener('mousemove', (e) => {
+        const moveX = (e.clientX - window.innerWidth / 2) * 0.01;
+        const moveY = (e.clientY - window.innerHeight / 2) * 0.01;
+        gsap.to('#night-sky', { x: moveX, y: moveY, duration: 2 });
+    });
+      </script>
+      
